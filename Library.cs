@@ -4,6 +4,7 @@ public class Library
 {
     private readonly List<Book> _books;
     private readonly BooksSavingService _booksSavingService;
+    private readonly SemaphoreSlim _semaphore = new(1, 1); 
 
     public Library()
     {
@@ -90,5 +91,31 @@ public class Library
         _booksSavingService.SaveBooks(_books);
 
         return true;
+    }
+    
+    public async Task<bool> UpdateBookTitleAsync(string query, string newTitle)
+    {
+        await _semaphore.WaitAsync();
+        try
+        {
+            var book = GetBook(query);
+            if (book != null)
+            {
+                book.Title = newTitle;
+                _booksSavingService.SaveBooks(_books);
+                return true;
+            }
+        }
+        catch (Exception exception)
+        {
+            return false;
+        }
+        
+        finally
+        {
+            _semaphore.Release();
+        }
+
+        return false;
     }
 }
