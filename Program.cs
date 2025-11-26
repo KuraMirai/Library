@@ -13,6 +13,7 @@ while (true)
     Console.WriteLine("4 — Search book by title or author");
     Console.WriteLine("5 — Borrow book by id");
     Console.WriteLine("6 — Return book by id");
+    Console.WriteLine("7 — Start 100 tasks");
     Console.WriteLine("0 — Exit");
     Console.Write("Enter your choice: ");
     var input = Console.ReadLine();
@@ -83,6 +84,28 @@ while (true)
             var bookReturned = library.ReturnBook(Console.ReadLine()!);
             Console.WriteLine(!bookReturned ? "Book is already available!" : $"Book was returned!");
 
+            break;
+        case "7":
+            Console.Write("Enter book id, title or author to stress-test: ");
+            string bookQuery = Console.ReadLine()!; 
+            
+            Console.Write("Enter new title for book: ");
+            string newTitle = Console.ReadLine()!;
+
+            var tasks = new Task[100];
+
+            for (int i = 0; i < tasks.Length; i++)
+            {
+                tasks[i] = Task.Run(async () =>
+                {
+                    var result = await library.UpdateBookTitleAsync(bookQuery, newTitle);
+                    Console.WriteLine(result ? "Changed" : "Failed");
+                });
+            }
+
+            await Task.WhenAll(tasks);
+
+            Console.WriteLine("=== DONE ===");
             break;
 
         case "0":
